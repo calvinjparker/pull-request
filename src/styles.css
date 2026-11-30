@@ -222,3 +222,7 @@ h3 { font-size: 1rem; margin: 0 0 6px; }
 .rule-card dt { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); padding-top: 2px; }
 .rule-card dd { margin: 0; font-size: 0.93rem; }
 .rule-card .na dd { color: #9aa79f; font-style: italic; }
+
+/* player-count switch (7 outdoor / 6 indoor) */
+.formats { margin: 18px 0 0; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.formats .seg { margin-bottom: 0; }

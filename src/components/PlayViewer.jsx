@@ -1,10 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { buildSnapshots, clamp, versionsOf, STEP_SECONDS } from '../engine.js';
+import { buildSnapshots, clamp, versionsOf, STEP_SECONDS, formatsOf, withFormat } from '../engine.js';
+
+// Remembered player count (7 outdoor / 6 indoor), shared by every play that offers both.
+const FORMAT_KEY = 'foh-players';
+const readFormat = () => { try { return Number(localStorage.getItem(FORMAT_KEY)) || 7; } catch { return 7; } };
+const saveFormat = (n) => { try { localStorage.setItem(FORMAT_KEY, String(n)); } catch { /* storage unavailable */ } };
+const FORMAT_LABEL = { 7: ['7 players', 'outdoor'], 6: ['6 players', 'indoor'] };
 import PlayCanvas from './PlayCanvas.jsx';
 
 // Playing through runs steps back to back with no hold; a step can add one with `pause` (seconds).
 
-export default function PlayViewer({ play: base }) {
+export default function PlayViewer({ play: original }) {
+  const [fmt, setFmt] = useState(readFormat);
+  const formats = formatsOf(original);
+  const base = useMemo(() => withFormat(original, fmt), [original, fmt]);
   const versions = useMemo(() => versionsOf(base), [base]);
   const [vi, setVi] = useState(0);
   useEffect(() => setVi(0), [base]);
@@ -72,7 +81,7 @@ export default function PlayViewer({ play: base }) {
       </div>
 
       <div className={`canvas-wrap mode-${mode}`}>
-        <span className="mode-tag">{mode === 'walk' ? `Step ${stepIndex + 1} of ${n}` : 'Whole play · numbers = order'}</span>
+        <span className="mode-tag">{mode === 'walk' ? `Step ${stepIndex + 1} of ${n}` : 'Whole play · numbers = order'}{base.format ? ` · ${base.format} v ${base.format}` : ''}</span>
         {play.version && (
           <span className={`version-tag tone-${play.version.tone || 'neutral'}`}>
             {play.version.tone === 'good' ? '✓ ' : play.version.tone === 'bad' ? '✗ ' : ''}{play.version.label}
@@ -107,6 +116,20 @@ export default function PlayViewer({ play: base }) {
             <li key={i}><button onClick={() => playStep(i)}><span className="num">{i + 1}</span>{s.caption}</button></li>
           ))}
         </ol>
+      )}
+
+      {formats.length > 1 && (
+        <div className="formats">
+          <p className="versions-prompt">Players on the field</p>
+          <div className="seg" role="tablist" aria-label="Players on the field">
+            {formats.map((k) => (
+              <button key={k} role="tab" aria-selected={base.format === k} className={base.format === k ? 'on' : ''}
+                onClick={() => { setFmt(k); saveFormat(k); setTime(0); setPlaying(false); }}>
+                <span className="seg-title">{FORMAT_LABEL[k][0]}</span><span className="seg-sub">{FORMAT_LABEL[k][1]}</span>
+              </button>
+            ))}
+          </div>
+        </div>
       )}
 
       {versions.length > 1 && (

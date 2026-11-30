@@ -1,4 +1,4 @@
-import { buildSnapshots, frameAt, versionsOf } from './engine.js';
+import { buildSnapshots, frameAt, versionsOf, formatsOf, withFormat } from './engine.js';
 import { getSection, LEVELS } from './sections.js';
 
 // Checks a play object and returns a list of problems (empty list = valid).
@@ -10,6 +10,13 @@ const isPt = (p) => Array.isArray(p) && p.length === 2 && p.every((v) => typeof 
 const onField = (p) => p[0] >= -3 && p[0] <= 43 && p[1] >= 0 && p[1] <= 110;
 
 export function validatePlay(play) {
+  if (play && play.formats) {
+    const keys = formatsOf(play);
+    const bad = keys.filter((k) => ![6, 7].includes(k));
+    const head = bad.length ? [`${play.id}: formats must be 7 and/or 6 players (got ${bad.join(', ')})`] : [];
+    if (play.players || play.steps || play.variants) head.push(`${play.id}: with "formats", put players/steps/variants inside each format`);
+    return head.concat(keys.flatMap((n) => validatePlay(withFormat(play, n)).map((m) => m.replace(`${play.id}:`, `${play.id} (${n} players):`))));
+  }
   const errs = [];
   const e = (msg) => errs.push(`${play?.id || '(no id)'}: ${msg}`);
   if (!play || typeof play !== 'object') return ['play is not an object'];
@@ -98,6 +105,9 @@ const ZONE_EDGE = 1.8;
 // Samples every step of every version and reports icons that touch, and players left sitting
 // on the edge of a highlighted zone at the end of a step.
 export function findCollisions(play) {
+  if (play.formats) {
+    return formatsOf(play).flatMap((n) => findCollisions(withFormat(play, n)).map((m) => m.replace(`${play.id}:`, `${play.id} (${n} players):`)));
+  }
   const out = [];
   const team = Object.fromEntries(play.players.map((p) => [p.id, p.team]));
   for (const v of versionsOf(play)) {

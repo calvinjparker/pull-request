@@ -38,6 +38,19 @@ A play can have `variants` instead of `steps`. There are exactly two kinds, and 
 
 Each version can have an `outcome` line shown under the buttons. The checker rejects mixing the two kinds.
 
+### Player count: 7 (outdoor) / 6 (indoor)
+
+Bigger plays can offer both counts with `formats` instead of top-level `players` / `steps` / `variants`:
+
+```js
+formats: {
+  7: { players: PLAYERS_7, steps: STEPS_7 },   // or variants: [...]
+  6: { players: PLAYERS_6, steps: STEPS_6 },
+},
+```
+
+Each format can also override `view`. The play page then shows a "Players on the field" switch (7 players outdoor / 6 players indoor); the choice is remembered on that device and applies to every play that offers both. The checker validates and spacing-checks each format separately.
+
 ### Coordinates
 
 All positions are in **yards**. The field is drawn vertically, and the offense attacks **up** the screen.

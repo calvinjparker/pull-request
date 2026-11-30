@@ -183,3 +183,15 @@ export function versionsOf(play) {
     .map((v, i) => ({ ...play, steps: v.steps, version: v, _i: i }))
     .sort((a, b) => rank[a.version.tone || 'neutral'] - rank[b.version.tone || 'neutral'] || a._i - b._i);
 }
+
+// Player-count formats (outdoor 7 v 7, indoor 6 v 6). A play can define
+// `formats: { 7: {...}, 6: {...} }`; each entry overrides players / steps / variants / view.
+export const formatsOf = (play) => (play.formats ? Object.keys(play.formats).map(Number).sort((a, b) => b - a) : []);
+
+export function withFormat(play, n) {
+  if (!play.formats) return play;
+  const keys = formatsOf(play);
+  const k = keys.includes(n) ? n : keys[0];
+  const { formats, ...rest } = play;
+  return { ...rest, ...formats[k], format: k };
+}

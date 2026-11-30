@@ -3,6 +3,7 @@ import { plays, getPlay, lessonsIn, advancedPlays, lessonPosition, neighbours } 
 import { sections } from './sections.js';
 import { calls, WHEN, rulesSource } from './rules.js';
 import PlayViewer from './components/PlayViewer.jsx';
+import { withFormat } from './engine.js';
 import Legend from './components/Legend.jsx';
 
 // Hash routing (#/play/<id>) keeps every play shareable as a plain link on static hosting.
@@ -18,7 +19,11 @@ function useRoute() {
 }
 
 const searchText = (p) => [p.title, p.summary, p.category, ...(p.tags || [])].join(' ').toLowerCase();
-const stepsLabel = (p) => (p.variants ? `${p.variants.length} versions to compare` : `${p.steps.length} steps`);
+const stepsLabel = (base) => {
+  const p = withFormat(base, 7);
+  const what = p.variants ? `${p.variants.length} versions to compare` : `${p.steps.length} steps`;
+  return base.formats ? `${what} · 7 or 6 players` : what;
+};
 
 function Card({ p, number }) {
   return (
